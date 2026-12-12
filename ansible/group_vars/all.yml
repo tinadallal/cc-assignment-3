@@ -1,0 +1,20 @@
+# Everything that could differ between environments lives here, not in the tasks.
+app_name: ccapp
+app_user: ccapp
+app_dir: /opt/ccapp
+app_port: 8000
+app_greeting: "Hello from a VM built by Terraform and configured by Ansible"
+
+data_dir: /data
+data_fs: ext4
+# Azure exposes data disks by LUN; the LUN itself comes from Terraform via the inventory.
+data_disk_candidates:
+  - "/dev/disk/azure/data/by-lun/{{ data_disk_lun | default(0) }}"
+  - "/dev/disk/azure/scsi1/lun{{ data_disk_lun | default(0) }}"
+
+packages:
+  - nginx
+  - python3-venv
+
+# Extra hardening applied only when the switch is on (see the `when:` in site.yml).
+harden_ssh: true

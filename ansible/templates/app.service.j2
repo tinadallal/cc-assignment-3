@@ -1,0 +1,21 @@
+# {{ ansible_managed }}
+[Unit]
+Description={{ app_name }} - Flask app from Assignment 1
+After=network-online.target
+# Do not start before /data is mounted (a no-op when /data is on the OS disk).
+RequiresMountsFor={{ data_dir }}
+Wants=network-online.target
+
+[Service]
+User={{ app_user }}
+Group={{ app_user }}
+EnvironmentFile=/etc/{{ app_name }}.env
+WorkingDirectory={{ app_dir }}
+ExecStart={{ app_dir }}/venv/bin/python {{ app_dir }}/app.py
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths={{ data_dir }}
+
+[Install]
+WantedBy=multi-user.target

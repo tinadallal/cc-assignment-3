@@ -1,0 +1,163 @@
+- name: Configure the VM to serve the Flask app behind nginx
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install system packages
+      ansible.builtin.apt:
+        name: "{{ packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    # ---------------------------------------------------------------- data disk
+    - name: Look for the data disk at each path Azure may use
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop: "{{ data_disk_candidates }}"
+      register: disk_paths
+
+    - name: Pick the first path that exists
+      ansible.builtin.set_fact:
+        data_disk_device: "{{ (disk_paths.results | selectattr('stat.exists') | map(attribute='item') | list | first) | default('') }}"
+
+    - name: Create a filesystem on the data disk (only if it has none)
+      community.general.filesystem:
+        dev: "{{ data_disk_device }}"
+        fstype: "{{ data_fs }}"
+      when: data_disk_device | length > 0
+
+    - name: Mount the data disk at {{ data_dir }} and record it in fstab
+      ansible.posix.mount:
+        path: "{{ data_dir }}"
+        src: "{{ data_disk_device }}"
+        fstype: "{{ data_fs }}"
+        opts: defaults,nofail
+        state: mounted
+      when: data_disk_device | length > 0
+
+    # ---------------------------------------------------------------- application
+    - name: Create the service account
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+
+    - name: Create the application and data directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.owner }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: "{{ app_dir }}", owner: root, mode: "0755" }
+        - { path: "{{ data_dir }}", owner: "{{ app_user }}", mode: "0750" }
+
+    - name: Copy the application code
+      ansible.builtin.copy:
+        src: "files/{{ item }}"
+        dest: "{{ app_dir }}/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - app.py
+        - requirements.txt
+      notify: Restart app
+
+    - name: Install Python dependencies into a virtualenv
+      ansible.builtin.pip:
+        requirements: "{{ app_dir }}/requirements.txt"
+        virtualenv: "{{ app_dir }}/venv"
+        virtualenv_command: python3 -m venv
+      notify: Restart app
+
+    - name: Write the environment file (configuration from outside the code)
+      ansible.builtin.template:
+        src: templates/app.env.j2
+        dest: "/etc/{{ app_name }}.env"
+        owner: root
+        group: "{{ app_user }}"
+        mode: "0640"
+      notify: Restart app
+
+    - name: Install the systemd unit
+      ansible.builtin.template:
+        src: templates/app.service.j2
+        dest: "/etc/systemd/system/{{ app_name }}.service"
+        mode: "0644"
+      notify: Restart app
+
+    - name: Keep the app running, now and after a reboot
+      ansible.builtin.systemd_service:
+        name: "{{ app_name }}"
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    # ---------------------------------------------------------------- nginx
+    - name: Configure nginx as a reverse proxy to the app
+      ansible.builtin.template:
+        src: templates/nginx-site.conf.j2
+        dest: /etc/nginx/sites-available/default
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Keep nginx running, now and after a reboot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    # ---------------------------------------------------------------- hardening
+    - name: Make sure sshd's privilege-separation directory exists (sshd -t needs it)
+      ansible.builtin.file:
+        path: /run/sshd
+        state: directory
+        mode: "0755"
+      when: harden_ssh | bool
+
+    - name: Disable SSH password logins (key only, matching the Terraform VM)
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config.d/10-ansible-hardening.conf
+        line: "{{ item }}"
+        create: true
+        mode: "0644"
+        validate: /usr/sbin/sshd -t -f %s
+      loop:
+        - PasswordAuthentication no
+        - PermitRootLogin no
+      when: harden_ssh | bool
+      notify: Reload ssh
+
+    - name: Run handlers now, so the check below sees the final configuration
+      ansible.builtin.meta: flush_handlers
+
+    # ---------------------------------------------------------------- verify
+    - name: Check the app answers through nginx
+      ansible.builtin.uri:
+        url: http://localhost/healthz
+        return_content: true
+      register: health
+      retries: 5
+      delay: 2
+      until: health.status == 200
+
+  handlers:
+    - name: Restart app
+      ansible.builtin.systemd_service:
+        name: "{{ app_name }}"
+        state: restarted
+        daemon_reload: true
+
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+    - name: Reload ssh
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded

@@ -1,0 +1,67 @@
+$ ansible-playbook site.yml   # run 2, immediately after
+
+PLAY [Configure the VM to serve the Flask app behind nginx] ********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Install system packages] *************************************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Look for the data disk at each path Azure may use] ***********************
+ok: [vm-cc-a3-tinadallal] => (item=/dev/disk/azure/data/by-lun/0)
+ok: [vm-cc-a3-tinadallal] => (item=/dev/disk/azure/scsi1/lun0)
+
+TASK [Pick the first path that exists] *****************************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Create a filesystem on the data disk (only if it has none)] **************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Mount the data disk at /data and record it in fstab] *********************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Create the service account] **********************************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Create the application and data directories] *****************************
+ok: [vm-cc-a3-tinadallal] => (item={'path': '/opt/ccapp', 'owner': 'root', 'mode': '0755'})
+ok: [vm-cc-a3-tinadallal] => (item={'path': '/data', 'owner': 'ccapp', 'mode': '0750'})
+
+TASK [Copy the application code] ***********************************************
+ok: [vm-cc-a3-tinadallal] => (item=app.py)
+ok: [vm-cc-a3-tinadallal] => (item=requirements.txt)
+
+TASK [Install Python dependencies into a virtualenv] ***************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Write the environment file (configuration from outside the code)] ********
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Install the systemd unit] ************************************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Keep the app running, now and after a reboot] ****************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Configure nginx as a reverse proxy to the app] ***************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Keep nginx running, now and after a reboot] ******************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Make sure sshd's privilege-separation directory exists (sshd -t needs it)] ***
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Disable SSH password logins (key only, matching the Terraform VM)] *******
+ok: [vm-cc-a3-tinadallal] => (item=PasswordAuthentication no)
+ok: [vm-cc-a3-tinadallal] => (item=PermitRootLogin no)
+
+TASK [Run handlers now, so the check below sees the final configuration] *******
+
+TASK [Check the app answers through nginx] *************************************
+ok: [vm-cc-a3-tinadallal]
+
+PLAY RECAP *********************************************************************
+vm-cc-a3-tinadallal        : ok=18   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

@@ -1,0 +1,75 @@
+# Rebuilt system (after destroy + apply + playbook), 13 Dec 2026
+$ terraform output
+app_url = "http://cc-a3-tinadallal.denmarkeast.cloudapp.azure.com/"
+fqdn = "cc-a3-tinadallal.denmarkeast.cloudapp.azure.com"
+public_ip = "9.205.152.248"
+resource_group = "rg-cc-a3-tinadallal"
+ssh = "ssh azureuser@9.205.152.248"
+
+$ curl -i http://cc-a3-tinadallal.denmarkeast.cloudapp.azure.com/
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Sun, 13 Dec 2026 12:39:22 GMT
+Content-Type: application/json
+Content-Length: 109
+Connection: keep-alive
+X-Served-By: vm-cc-a3-tinadallal
+
+{"greeting":"Hello from a VM built by Terraform and configured by Ansible","hostname":"vm-cc-a3-tinadallal"}
+
+
+$ curl -i http://cc-a3-tinadallal.denmarkeast.cloudapp.azure.com/count
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Sun, 13 Dec 2026 12:39:22 GMT
+Content-Type: application/json
+Content-Length: 45
+Connection: keep-alive
+X-Served-By: vm-cc-a3-tinadallal
+
+{"count":1,"stored_in":"/data/counter.json"}
+
+
+$ curl -i http://cc-a3-tinadallal.denmarkeast.cloudapp.azure.com/count
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Sun, 13 Dec 2026 12:39:23 GMT
+Content-Type: application/json
+Content-Length: 45
+Connection: keep-alive
+X-Served-By: vm-cc-a3-tinadallal
+
+{"count":2,"stored_in":"/data/counter.json"}
+
+
+$ curl -i http://cc-a3-tinadallal.denmarkeast.cloudapp.azure.com/healthz
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Sun, 13 Dec 2026 12:39:23 GMT
+Content-Type: application/json
+Content-Length: 16
+Connection: keep-alive
+X-Served-By: vm-cc-a3-tinadallal
+
+{"status":"ok"}
+
+
+$ ssh azureuser@9.205.152.248 'findmnt /data; systemctl is-active ccapp nginx; id ccapp; cat /etc/ccapp.env; sudo cat /data/counter.json'
+TARGET SOURCE   FSTYPE OPTIONS
+/data  /dev/sdc ext4   rw,relatime
+active
+active
+uid=999(ccapp) gid=988(ccapp) groups=988(ccapp)
+# Ansible managed
+GREETING=Hello from a VM built by Terraform and configured by Ansible
+DATA_DIR=/data
+PORT=8000
+{"count": 2}
+permitrootlogin no
+passwordauthentication no
+
+$ terraform plan -detailed-exitcode   # code matches reality: no drift
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+exit code: 0

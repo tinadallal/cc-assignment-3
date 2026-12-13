@@ -1,0 +1,5 @@
+$ terraform destroy -auto-approve   # final teardown after capturing evidence
+
+Destroy complete! Resources: 13 destroyed.
+$ az group exists -n rg-cc-a3-tinadallal
+false

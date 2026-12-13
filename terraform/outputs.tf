@@ -10,10 +10,15 @@ output "ssh" {
 
 output "app_url" {
   description = "Where the application answers once Ansible has configured the VM."
-  value       = "http://${azurerm_public_ip.main.ip_address}/"
+  value       = "http://${azurerm_public_ip.main.fqdn}/"
 }
 
 output "resource_group" {
   description = "Everything lives here; terraform destroy removes it."
   value       = azurerm_resource_group.main.name
+}
+
+output "fqdn" {
+  description = "The DNS name Azure gives the public IP."
+  value       = azurerm_public_ip.main.fqdn
 }

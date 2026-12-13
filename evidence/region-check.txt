@@ -1,0 +1,18 @@
+$ az policy assignment list --query "[].parameters.listOfAllowedLocations.value" -o tsv
+francecentral	austriaeast	polandcentral	denmarkeast	switzerlandnorth
+
+$ az vm list-skus -l francecentral --resource-type virtualMachines --query "[?starts_with(name,'Standard_B') && length(restrictions)==`0`].name" -o tsv
+
+
+$ az vm list-skus -l denmarkeast --resource-type virtualMachines --query "[?starts_with(name,'Standard_B') && length(restrictions)==`0`].name" -o tsv
+Standard_B12ms Standard_B16als_v2 Standard_B16as_v2 Standard_B16ls_v2 Standard_B16ms Standard_B16s_v2 Standard_B1ls Standard_B1ms Standard_B1s Standard_B20ms Standard_B2als_v2 Standard_B2as_v2 Standard_B2ats_v2 Standard_B2ls_v2 Standard_B2ms Standard_B2s Standard_B2s_v2 Standard_B2ts_v2 Standard_B32als_v2 Standard_B32as_v2 Standard_B32ls_v2 Standard_B32s_v2 Standard_B4als_v2 Standard_B4as_v2 Standard_B4ls_v2 Standard_B4ms Standard_B4s_v2 Standard_B8als_v2 Standard_B8as_v2 Standard_B8ls_v2 Standard_B8ms Standard_B8s_v2 
+
+$ az vm list-usage -l denmarkeast -o table | grep -iE 'Total Regional|Standard B'
+Total Regional Low-priority vCPUs            0               3
+Total Regional vCPUs                         0               6
+Standard BS Family vCPUs                     0               4
+Standard Basv2 Family vCPUs                  0               10
+Standard Bsv2 Family vCPUs                   0               10
+Standard Bpsv2 Family vCPUs                  0               10
+
+[exited with code 0]

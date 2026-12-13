@@ -44,6 +44,12 @@ variable "ssh_private_key_path" {
   default     = "~/.ssh/id_rsa"
 }
 
+variable "dns_label" {
+  description = "DNS label for the public IP. Empty means <project>-<owner>."
+  type        = string
+  default     = ""
+}
+
 variable "address_space" {
   description = "Address space of the virtual network."
   type        = list(string)

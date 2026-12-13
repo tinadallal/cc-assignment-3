@@ -1,0 +1,22 @@
+$ ansible-playbook site.yml   # run 1, fresh VM (first build)
+
+PLAY [Configure the VM to serve the Flask app behind nginx] ********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [vm-cc-a3-tinadallal]
+
+TASK [Install system packages] *************************************************
+
+# --- run aborted after ~11 minutes stuck in "Install system packages" ---
+# Standard_B1ls was the smallest B-series size that passed all three checks (policy, SKU
+# offered, quota - see region-check.txt), so it was the first choice. On the VM, while apt ran:
+$ ssh azureuser@9.205.24.49 'uptime; free -m | head -2; ps -eo pid,etime,pcpu,pmem,args --sort=-pcpu | head -5'
+ 12:27:34 up 11 min,  2 users,  load average: 1.39, 1.36, 0.89
+               total        used        free      shared  buff/cache   available
+Mem:             384         340           6           3          60          43
+    PID     ELAPSED %CPU %MEM COMMAND
+   2187       09:49  2.2  4.3 /usr/bin/apt-get -y ... install nginx=1.24.0-2ubuntu7.21 python3-venv=3.12.3-0ubuntu2.1
+     53       11:10  0.4  0.0 [kswapd0]
+# 384 MiB usable, 43 MiB available, kswapd0 reclaiming: the machine is memory-starved.
+# Decision: vm_size default -> Standard_B1s (1 GiB), the next size up. Changed in one
+# variable; terraform resizes the VM in place (update, not replace).

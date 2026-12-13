@@ -1,0 +1,14 @@
+# First build, after the playbook run (before destroy)
+$ curl -i http://cc-a3-tinadallal.denmarkeast.cloudapp.azure.com/
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Sun, 13 Dec 2026 12:32:17 GMT
+Content-Type: application/json
+Content-Length: 109
+Connection: keep-alive
+X-Served-By: vm-cc-a3-tinadallal
+
+{"greeting":"Hello from a VM built by Terraform and configured by Ansible","hostname":"vm-cc-a3-tinadallal"}
+
+$ curl http://cc-a3-tinadallal.denmarkeast.cloudapp.azure.com/count
+{"count":3,"stored_in":"/data/counter.json"}

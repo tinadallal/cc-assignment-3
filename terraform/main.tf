@@ -66,7 +66,10 @@ resource "azurerm_public_ip" "main" {
   location            = azurerm_resource_group.main.location
   allocation_method   = "Static"
   sku                 = "Standard"
-  tags                = local.tags
+  # <label>.<region>.cloudapp.azure.com - a stable name for the app, and the address the
+  # IE campus proxy lets through (it blocks plain http://<IP>/).
+  domain_name_label = coalesce(var.dns_label, "${var.project}-${var.owner}")
+  tags              = local.tags
 }
 
 resource "azurerm_network_interface" "main" {

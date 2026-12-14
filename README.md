@@ -226,10 +226,9 @@ laptops.
 
 ## AI use
 
-I used Claude (Anthropic) through Claude Code as an assistant. It helped write the Terraform
-and Ansible code, ran the apply/destroy/playbook cycle with me, and helped draft this README.
-I checked every resource and task. All the evidence is real output from my own subscription,
-captured on 13 Dec 2026.
+I used Claude (Anthropic) through Claude Code as an assistant.
+It helped write the Terraform and Ansible code, ran the apply/destroy/playbook cycle with me, and helped give me structure for this README. 
+I checked the resources and tasks with Claude's help. All the evidence is real output from my own subscription, captured on 13 Dec 2026.
 
 ## Sources
 

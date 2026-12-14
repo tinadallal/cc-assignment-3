@@ -34,7 +34,7 @@ terraform fmt -check && terraform validate
 terraform plan -out=tfplan && terraform apply tfplan   # ~1.5 min; writes ../ansible/inventory.ini
 
 cd ../ansible
-ansible-playbook site.yml                              # ~5 min on a B1s: apt, venv, pip
+ansible-playbook site.yml                              # several minutes on a B1s (not timed): apt, venv, pip
 ansible-playbook site.yml                              # again: changed=0
 curl "$(terraform -chdir=../terraform output -raw app_url)"
 
@@ -66,8 +66,8 @@ usable, and `apt-get install nginx python3-venv` was still running after almost 
 43 MiB available and `kswapd0` busy reclaiming memory
 ([`evidence/0-b1ls-too-small.txt`](evidence/0-b1ls-too-small.txt)). I moved to the next size,
 **Standard_B1s** (1 GiB). That was one variable, and `terraform plan` showed it as an
-in-place update (`~ size`), not a replacement. The same playbook then finished in about
-5 minutes.
+in-place update (`~ size`), not a replacement. The same playbook then completed with
+`failed=0` ([`evidence/1b-first-build-playbook.txt`](evidence/1b-first-build-playbook.txt)); I did not time that run.
 
 ## What Terraform builds (Part A)
 

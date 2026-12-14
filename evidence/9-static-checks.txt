@@ -1,0 +1,16 @@
+# Static checks on a clean clone, 14 Dec 2026 (no Azure calls; init without backend)
+$ cd terraform && terraform fmt -check -recursive; echo "exit code: $?"
+exit code: 0
+$ terraform init -backend=false && terraform validate
+Success! The configuration is valid.
+
+$ cd ../ansible && ansible-playbook --syntax-check -i localhost, site.yml
+/opt/homebrew/Cellar/ansible/15.1.0/libexec/lib/python3.15/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+[WARNING]: Could not match supplied host pattern, ignoring: web
+
+playbook: site.yml
+$ grep -nE "^\s*-?\s*(ansible\.builtin\.)?(shell|command|raw|script):" ansible/site.yml   # only hit is the user module's login-shell parameter
+44:        shell: /usr/sbin/nologin
+$ git ls-files | grep -E "tfstate|\.terraform/|inventory\.ini|id_rsa|\.pem|tfvars$" | wc -l
+       0

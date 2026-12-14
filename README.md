@@ -62,7 +62,7 @@ The brief's three checks ([`evidence/region-check.txt`](evidence/region-check.tx
 
 So the region is `denmarkeast`. The smallest size passing all three is **Standard_B1ls**
 (1 vCPU, 0.5 GiB), and I tried it first. It failed in practice: the VM has **384 MiB**
-usable, and `apt-get install nginx python3-venv` was still running after 10 minutes with
+usable, and `apt-get install nginx python3-venv` was still running after almost 10 minutes (09:49) with
 43 MiB available and `kswapd0` busy reclaiming memory
 ([`evidence/0-b1ls-too-small.txt`](evidence/0-b1ls-too-small.txt)). I moved to the next size,
 **Standard_B1s** (1 GiB). That was one variable, and `terraform plan` showed it as an
@@ -134,7 +134,9 @@ state with actual state.
 On the second run, `ok` drops from 21 to 18 because the three handlers had nothing to react
 to.
 
-On run 1, **15** tasks changed and **4** did not. "Keep nginx running" was `ok` because Ubuntu's
+On run 1, **15** tasks changed and **6** reported `ok` without changing (fact gathering, the
+disk lookup and `set_fact`, the sshd directory, the final `uri` check, and "Keep nginx
+running"). "Keep nginx running" was `ok` because Ubuntu's
 nginx package enables and starts the service on install. The playbook declared a state that
 the package had already produced.
 
@@ -220,7 +222,7 @@ laptops.
   `inventory.ini`, and any private key (see `.gitignore`). `git log --all -- '*.tfstate'` is
   empty.
 - `terraform fmt -check` and `terraform validate` pass. `ansible-playbook --syntax-check`
-  passes.
+  passes ([`evidence/9-static-checks.txt`](evidence/9-static-checks.txt)).
 - No region, size or username is hardcoded in a resource. The VM admin user, the app's
   service account and the greeting are all variables.
 
@@ -229,13 +231,17 @@ laptops.
 I used Claude (Anthropic) through Claude Code as an assistant.
 It helped write the Terraform and Ansible code, ran the apply/destroy/playbook cycle with me, and helped give me structure for this README. 
 I checked the resources and tasks with Claude's help. All the evidence is real output from my own subscription, captured on 13 Dec 2026.
+A final audit/fix pass of README and evidence consistency was done with an AI coding agent (Claude Code) on 14 Dec 2026.
 
 ## Sources
 
-- Course labs: `session-10/starter` (playbook structure) and `session-11/starter` (Terraform
+- Course labs (IE Cloud Computing repository): `session-10/starter` (playbook structure) and `session-11/starter` (Terraform
   baseline: provider block, VM resource).
-- Terraform `azurerm` provider docs: `azurerm_managed_disk`,
-  `azurerm_virtual_machine_data_disk_attachment`, `azurerm_public_ip.domain_name_label`;
-  `azurerm` backend (state locking).
-- Ansible docs: `community.general.filesystem`, `ansible.posix.mount`, `ansible.builtin.pip`.
-- Microsoft Learn: *Azure VM data disk device paths* (`/dev/disk/azure/...`).
+- Terraform `azurerm` provider docs: [`azurerm_managed_disk`](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/managed_disk),
+  [`azurerm_virtual_machine_data_disk_attachment`](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/virtual_machine_data_disk_attachment),
+  [`azurerm_public_ip.domain_name_label`](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/public_ip);
+  [`azurerm` backend (state locking)](https://developer.hashicorp.com/terraform/language/backend/azurerm).
+- Ansible docs: [`community.general.filesystem`](https://docs.ansible.com/ansible/latest/collections/community/general/filesystem_module.html),
+  [`ansible.posix.mount`](https://docs.ansible.com/ansible/latest/collections/ansible/posix/mount_module.html),
+  [`ansible.builtin.pip`](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/pip_module.html).
+- Microsoft Learn: [*Azure VM data disk device paths*](https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-machines/linux/troubleshoot-device-names-problems) (`/dev/disk/azure/...`).
